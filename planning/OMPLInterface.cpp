@@ -1,5 +1,7 @@
 #include <KrisLibrary/Logger.h>
 #include "OMPLInterface.h"
+#include <iostream>
+using namespace std;
 #include <KrisLibrary/planning/EdgePlanner.h>
 #include <KrisLibrary/utils/stringutils.h>
 #include <math/random.h>
@@ -265,9 +267,11 @@ void KrisLibraryOMPLPlanner::setup()
         LOG4CXX_ERROR(KrisLibrary::logger(),"KrisLibraryOMPLPlanner::setup(): problem definition not set\n");
     return;
   }
-  cspace = new OMPLCSpace(pdef->getSpaceInformation());
+//  cspace = new OMPLCSpace(pdef->getSpaceInformation());
+  cspace.reset(new OMPLCSpace(pdef->getSpaceInformation())); // Use .reset()
+
   MotionPlanningProblem problem;
-  problem.space = cspace;
+  problem.space = cspace.get();
   Assert(pdef->getStartStateCount() == 1);
   problem.qstart = cspace->FromOMPL(pdef->getStartState(0));
   const ob::GoalState* goalstate = pdef->getGoal()->as<ob::GoalState>();
@@ -277,7 +281,7 @@ void KrisLibraryOMPLPlanner::setup()
     FatalError("KrisLibraryOMPLPlanner: TODO: create a goalSet CSpace from an OMPL goal set");
   }
   //TODO: objective functions?
-  planner = factory.Create(problem);
+  planner.reset(factory.Create(problem));
   if(!planner) {
         LOG4CXX_ERROR(KrisLibrary::logger(),"KrisLibraryOMPLPlanner::setup(): there was a problem creating the planner!\n");
     return;
@@ -295,9 +299,9 @@ void KrisLibraryOMPLPlanner::setup()
 void KrisLibraryOMPLPlanner::getPlannerData (ob::PlannerData &data) const
 {
   if(!planner) return;
-  OMPLCSpace* nc_cspace = const_cast<OMPLCSpace*>((const OMPLCSpace*)cspace);
+  OMPLCSpace* nc_cspace = const_cast<OMPLCSpace*>(cspace.get());
   RoadmapPlanner::Roadmap roadmap;
-  MotionPlannerInterface* iplanner = const_cast<MotionPlannerInterface*>((const MotionPlannerInterface*)planner);
+  MotionPlannerInterface* iplanner = const_cast<MotionPlannerInterface*>(planner.get());
   iplanner->GetRoadmap(roadmap);
   for(size_t i=0;i<roadmap.nodes.size();i++) {
     unsigned int id = data.addVertex(ob::PlannerDataVertex(nc_cspace->ToOMPL(roadmap.nodes[i]),(int)i));

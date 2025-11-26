@@ -3,6 +3,10 @@
 
 #if HAVE_OMPL
 
+#include <vector>
+#include <memory>
+using namespace std;
+
 #include <KrisLibrary/planning/CSpace.h>
 #include <KrisLibrary/planning/AnyMotionPlanner.h>
 #include <ompl/base/spaces/RealVectorStateSpace.h>

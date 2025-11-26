@@ -924,7 +924,7 @@ class FMMInterface  : public MotionPlannerInterface
 
 #if HAVE_OMPL
 #include <ompl/geometric/PathGeometric.h>
-#include <ompl/geometric/planners/bitstar/BITstar.h>
+#include <ompl/geometric/planners/informedtrees/BITstar.h>
 #include <ompl/geometric/planners/est/EST.h>
 #include <ompl/geometric/planners/fmt/FMT.h>
 #include <ompl/geometric/planners/prm/PRM.h>
